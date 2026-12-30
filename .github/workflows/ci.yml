@@ -21,9 +21,48 @@ jobs:
         run: dotnet build Buddhalow.slnx --configuration Release
       - name: Test
         run: dotnet test Buddhalow.Tests/Buddhalow.Tests.csproj --configuration Release --no-build
-      - name: Start the application and draw
-        run: ./tools/smoke-test.ps1 -Executable Buddhalow/bin/Release/net10.0-windows/Buddhalow.exe -Screenshot screenshot.png
+      # One file that runs without an installed .NET runtime.
+      - name: Publish the application
+        run: >
+          dotnet publish Buddhalow/Buddhalow.csproj --configuration Release --runtime win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none --output publish
+      - name: Start the published application and draw
+        run: ./tools/smoke-test.ps1 -Executable publish/Buddhalow.exe -Screenshot screenshot.png
       - uses: actions/upload-artifact@v4
         with:
           name: screenshot
           path: screenshot*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Buddhalow-win-x64
+          path: publish
+          if-no-files-found: error
+
+  # Creates a release for each new <Version> of Buddhalow.csproj.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Buddhalow-win-x64
+          path: publish
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Buddhalow/Buddhalow.csproj)
+          test -n "$version"
+          tag="v$version"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          archive="Buddhalow-$version-win-x64.zip"
+          (cd publish && zip -r "../$archive" .)
+          gh release create "$tag" "$archive" --target "$GITHUB_SHA" --title "Buddhalow $version" --generate-notes
