@@ -6,6 +6,16 @@ Forms. The MFC classes are replaced by the NuGet package
 
 ![A document with two rectangles](docs/screenshot.png)
 
+## Download
+
+Get the zip file of the latest [release](https://github.com/drsounds/buddhalow-mfc-app-net/releases), extract it, and
+start `Buddhalow.exe`. It needs 64-bit Windows, but no installed .NET runtime. The file is not signed, so Windows
+SmartScreen can ask for confirmation.
+
+Each run of the [CI workflow](https://github.com/drsounds/buddhalow-mfc-app-net/actions/workflows/ci.yml) also has the
+application as the artifact `Buddhalow-win-x64`. Pushes to `main` create a release if the `Version` in
+`Buddhalow/Buddhalow.csproj` does not have one yet, so increase it for a new release.
+
 ## Build and run
 
 This needs Windows and the .NET 10 SDK.
