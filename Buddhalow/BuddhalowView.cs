@@ -119,8 +119,11 @@ namespace Buddhalow
             PrintDocument printDocument = new() { DocumentName = Document.Title };
             printDocument.PrintPage += (_, e) =>
             {
-                if (e.Graphics is { } graphics)
-                    Draw(graphics);
+                if (e.Graphics is not { } graphics)
+                    return;
+                // One printer dot for each pixel, like the mapping mode MM_TEXT.
+                graphics.PageUnit = GraphicsUnit.Pixel;
+                Draw(graphics);
             };
             return printDocument;
         }

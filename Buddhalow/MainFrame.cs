@@ -16,10 +16,13 @@ namespace Buddhalow
 
         public MainFrame() : base(WFCDocumentMode.Mdi)
         {
+#error WFC is missing a title bar with the application before the document: https://github.com/drsounds/wfc/issues/46
             Text = "Buddhalow";
             Icon = new Icon(typeof(MainFrame), "Buddhalow.ico");
             StartPosition = FormStartPosition.WindowsDefaultBounds;
             UseStandardBars = false;
+            // The toolbars of the MFC application can be moved, but not edited.
+            AllowToolBarCustomization = false;
 
             CreateMenu();
             CreateToolBars();
@@ -54,6 +57,7 @@ namespace Buddhalow
             AddMenuCommand(edit, WFCCommand.EditPaste, "&Paste", Keys.Control | Keys.V);
 
             ToolStripMenuItem view = new("&View");
+#error WFC is missing ID_VIEW_TOOLBAR as a command that shows and hides the toolbar: https://github.com/drsounds/wfc/issues/50
             AddMenuCommand(view, WFCCommand.ViewToolBars, "&Toolbar");
             AddMenuCommand(view, BuddhalowCommand.ViewStatusBar, "&Status Bar");
             CommandMap.OnCommand(BuddhalowCommand.ViewStatusBar, () => statusBar.Visible = !statusBar.Visible);
@@ -77,6 +81,8 @@ namespace Buddhalow
 
         private void CreateToolBars()
         {
+#error WFC is missing disabled button images that look like those of CToolBar: https://github.com/drsounds/wfc/issues/49
+#error WFC is missing toolbars without a gripper that can be moved, and without separator lines: https://github.com/drsounds/wfc/issues/51
             // MFC replaces this gray with the color of the toolbar.
             Color gray = Color.FromArgb(192, 192, 192);
 

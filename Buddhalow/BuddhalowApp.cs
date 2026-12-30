@@ -8,6 +8,8 @@ namespace Buddhalow
         public override bool InitInstance()
         {
             UseMdi = true;
+            // The MFC application does not call SaveBarState.
+            SaveToolBars = false;
             AddDocTemplate(new WFCMultiDocTemplate<BuddhalowDocument, BuddhalowView>
             {
                 Icon = new Icon(typeof(BuddhalowApp), "BuddhalowDoc.ico"),
@@ -25,6 +27,8 @@ namespace Buddhalow
 #error WFC is missing EnableShellOpen and RegisterShellFileTypes: https://github.com/drsounds/wfc/issues/40
 #error WFC is missing numbered titles of new documents: https://github.com/drsounds/wfc/issues/44
 #error WFC is missing the icon of the document template in child windows: https://github.com/drsounds/wfc/issues/45
+#error WFC is missing the file extension in document titles: https://github.com/drsounds/wfc/issues/47
+#error WFC is missing the default size of child windows: https://github.com/drsounds/wfc/issues/48
             return true;
         }
 

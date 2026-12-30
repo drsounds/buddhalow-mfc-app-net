@@ -59,8 +59,12 @@ use the new feature, and remove the `#error`. Release 1.0.0.1 is from before thi
 | Accelerators without a menu item | Ctrl+1 does not select the pointer |
 | Numbered titles, such as Buddhalow1 | Every new document is called Buddhalow |
 | The icon of the document template | Document windows have the default icon of Windows Forms |
-
-**View > Toolbar** is a submenu with all toolbars, and WFC saves their layout. MFC only shows and hides the first one.
+| The application first in the title bar | The document is first |
+| The file extension in document titles | The title has no extension |
+| The default size of child windows | Document windows are 300 x 300 pixels |
+| Invisible disabled buttons with an empty image | Three grey squares on the toolbar |
+| `ID_VIEW_TOOLBAR` | **View > Toolbar** is a submenu with all toolbars |
+| Toolbars without a gripper and separator lines | Toolbars have both |
 
 ## Behavior kept from the original
 
@@ -72,6 +76,9 @@ The port does the same as the C++ code, also where that looks unfinished:
   from the click to the top left corner of the window.
 - The top left handle of a selected rectangle is in the wrong place if there are other rectangles below it.
 - Undo, Cut, Copy, Paste, the last button of the tools, and the three empty toolbar buttons have no function.
+- Printing uses one printer dot for each pixel, so drawings are small on paper.
 
-Printing uses the default unit of Windows Forms, so that drawings are about as large as on the screen. MFC printed one
-printer dot for each pixel, which is much smaller.
+## Comparison with the MFC application
+
+The CI workflow of [buddhalow-mfc-app](https://github.com/drsounds/buddhalow-mfc-app) builds the original, runs it next to
+the latest release of this port, and fails if it finds a difference.
