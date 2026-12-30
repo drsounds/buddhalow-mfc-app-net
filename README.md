@@ -81,5 +81,6 @@ The port does the same as the C++ code, also where that looks unfinished:
 
 ## Comparison with the MFC application
 
-The CI workflow of [buddhalow-mfc-app](https://github.com/drsounds/buddhalow-mfc-app) builds the original, runs it next to
-the latest release of this port, and fails if it finds a difference.
+The CI workflow runs the application next to the latest release of the original,
+[buddhalow-mfc-app](https://github.com/drsounds/buddhalow-mfc-app), and fails if it finds a difference. There is no new
+release of this port until both the build and this comparison pass.
