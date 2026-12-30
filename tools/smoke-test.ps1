@@ -1,4 +1,4 @@
-# Starts the application, creates a document, draws two rectangles with the mouse, and saves a screenshot.
+# Starts the application and saves screenshots of the New dialog and of a document with a rectangle drawn by the mouse.
 param(
     [Parameter(Mandatory)] [string] $Executable,
     [Parameter(Mandatory)] [string] $Screenshot
@@ -36,8 +36,10 @@ try {
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     $graphics.CopyFromScreen(0, 0, 0, 0, $bitmap.Size)
     $bitmap.Save([System.IO.Path]::ChangeExtension((Join-Path $PWD $Screenshot), '.new.png'))
-    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    [System.Windows.Forms.SendKeys]::SendWait('{TAB}{DOWN}{ENTER}')
     Start-Sleep 2
+    $process.Refresh()
+    if ($process.MainWindowTitle -ne 'Buddhalow - Buddhalow') { Write-Warning "No document: $($process.MainWindowTitle)" }
 
     $process.Refresh()
     $graphics.CopyFromScreen(0, 0, 0, 0, $bitmap.Size)
@@ -46,5 +48,7 @@ try {
     Write-Host "Window title: $($process.MainWindowTitle)"
 }
 finally {
+    # TEMPORARY: show the screenshots in the log.
+    foreach ($file in Get-ChildItem screenshot*.png) { Write-Host "IMG $($file.Name) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($file)))" }
     if (-not $process.HasExited) { $process.Kill() }
 }
