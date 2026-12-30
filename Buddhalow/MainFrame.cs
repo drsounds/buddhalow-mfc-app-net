@@ -16,10 +16,13 @@ namespace Buddhalow
 
         public MainFrame() : base(WFCDocumentMode.Mdi)
         {
+#error WFC is missing a title bar with the application before the document: https://github.com/drsounds/wfc/issues/46
             Text = "Buddhalow";
             Icon = new Icon(typeof(MainFrame), "Buddhalow.ico");
             StartPosition = FormStartPosition.WindowsDefaultBounds;
             UseStandardBars = false;
+            // The toolbars of the MFC application can be moved, but not edited.
+            AllowToolBarCustomization = false;
 
             CreateMenu();
             CreateToolBars();
@@ -27,9 +30,8 @@ namespace Buddhalow
         }
 
         /// <summary>The menu IDR_BuddhalowTYPE.</summary>
-        // TODO(port): MFC shows the shorter menu IDR_MAINFRAME while no document is open. WFC has one menu.
-        // TODO(port): WFC has no accelerator table for keys that no menu item shows: Ctrl+1 for ID_TOOL_POINTER, and the
-        // alternative keys of the edit commands.
+#error WFC is missing a menu for each document template (IDR_MAINFRAME and IDR_BuddhalowTYPE): https://github.com/drsounds/wfc/issues/42
+#error WFC is missing accelerators without a menu item (Ctrl+1 for ID_TOOL_POINTER): https://github.com/drsounds/wfc/issues/43
         private void CreateMenu()
         {
             ToolStripMenuItem file = new("&File");
@@ -41,7 +43,7 @@ namespace Buddhalow
             file.DropDownItems.Add(new ToolStripSeparator());
             AddMenuCommand(file, WFCCommand.FilePrint, "&Print...", Keys.Control | Keys.P);
             AddMenuCommand(file, WFCCommand.FilePrintPreview, "Print Pre&view");
-            // TODO(port): CWinApp::OnFilePrintSetup. Disabled, because WFC does not implement it.
+#error WFC is missing CWinApp::OnFilePrintSetup: https://github.com/drsounds/wfc/issues/35
             AddMenuCommand(file, BuddhalowCommand.FilePrintSetup, "P&rint Setup...");
             file.DropDownItems.Add(new ToolStripSeparator());
             AddMenuCommand(file, WFCCommand.AppExit, "E&xit");
@@ -55,13 +57,14 @@ namespace Buddhalow
             AddMenuCommand(edit, WFCCommand.EditPaste, "&Paste", Keys.Control | Keys.V);
 
             ToolStripMenuItem view = new("&View");
+#error WFC is missing ID_VIEW_TOOLBAR as a command that shows and hides the toolbar: https://github.com/drsounds/wfc/issues/50
             AddMenuCommand(view, WFCCommand.ViewToolBars, "&Toolbar");
             AddMenuCommand(view, BuddhalowCommand.ViewStatusBar, "&Status Bar");
             CommandMap.OnCommand(BuddhalowCommand.ViewStatusBar, () => statusBar.Visible = !statusBar.Visible);
             CommandMap.OnUpdateCommandUI(BuddhalowCommand.ViewStatusBar, cmdUI => cmdUI.SetCheck(statusBar.Visible));
 
             ToolStripMenuItem window = new("&Window");
-            // TODO(port): CMDIFrameWnd::OnWindowNew. Disabled, because WFC shows one view for each document.
+#error WFC is missing CMDIFrameWnd::OnWindowNew: https://github.com/drsounds/wfc/issues/34
             AddMenuCommand(window, BuddhalowCommand.WindowNew, "&New Window");
             AddMenuCommand(window, WFCCommand.WindowCascade, "&Cascade");
             AddMenuCommand(window, WFCCommand.WindowTileHorizontal, "&Tile");
@@ -78,6 +81,8 @@ namespace Buddhalow
 
         private void CreateToolBars()
         {
+#error WFC is missing disabled button images that look like those of CToolBar: https://github.com/drsounds/wfc/issues/49
+#error WFC is missing toolbars without a gripper that can be moved, and without separator lines: https://github.com/drsounds/wfc/issues/51
             // MFC replaces this gray with the color of the toolbar.
             Color gray = Color.FromArgb(192, 192, 192);
 
@@ -102,8 +107,7 @@ namespace Buddhalow
             DockControlBar(BuddhalowToolBar, DockStyle.Left);
         }
 
-        // TODO(port): WFC has no CStatusBar, which also describes the command under the mouse. This is a StatusStrip with
-        // the idle message and the indicators.
+#error WFC is missing CStatusBar with command descriptions: https://github.com/drsounds/wfc/issues/41
         private void CreateStatusBar()
         {
             statusBar.Items.Add(new ToolStripStatusLabel("Ready") { Spring = true, TextAlign = ContentAlignment.MiddleLeft });
