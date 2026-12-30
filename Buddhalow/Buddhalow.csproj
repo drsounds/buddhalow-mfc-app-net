@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>res\Buddhalow.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- VS_VERSION_INFO of Buddhalow.rc -->
+  <PropertyGroup>
+    <Version>1.0.0.1</Version>
+    <Company>Buddhalow Music</Company>
+    <Product>Buddhalow</Product>
+    <AssemblyTitle>Buddhalow</AssemblyTitle>
+    <Copyright>Copyright (C) 2018</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DrSounds.WFC" Version="0.2.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="res\*.ico;res\*.bmp" LogicalName="Buddhalow.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

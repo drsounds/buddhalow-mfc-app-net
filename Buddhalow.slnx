@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Buddhalow/Buddhalow.csproj" />
+  <Project Path="Buddhalow.Tests/Buddhalow.Tests.csproj" />
+</Solution>
