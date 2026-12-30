@@ -58,7 +58,5 @@ try {
     Write-Host "Window title: $($process.MainWindowTitle)"
 }
 finally {
-    # TEMPORARY: show the screenshots in the log.
-    foreach ($file in Get-ChildItem screenshot*.png) { Write-Host "IMG $($file.Name) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($file)))" }
     if (-not $process.HasExited) { $process.Kill() }
 }
