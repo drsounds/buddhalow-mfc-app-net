@@ -1,2 +1,65 @@
-# buddhalow-mfc-app-net
-Port of buddhalow-mfc-app to .NET using drsounds/wfc
+# Buddhalow for .NET
+
+Port of [buddhalow-mfc-app](https://github.com/drsounds/buddhalow-mfc-app) from C++ and MFC to C#, .NET 10, and Windows
+Forms. The MFC classes are replaced by the NuGet package
+[DrSounds.WFC](https://www.nuget.org/packages/DrSounds.WFC) 0.2.9. The port also serves as a smoke test of that library.
+
+![A document with two rectangles](docs/screenshot.png)
+
+## Build and run
+
+This needs Windows and the .NET 10 SDK.
+
+```shell
+dotnet run --project Buddhalow/Buddhalow.csproj
+dotnet test Buddhalow.Tests/Buddhalow.Tests.csproj
+```
+
+Choose **File > New** and **Create**. Draw with the rectangle tool, and select and move with the pointer.
+
+## Classes
+
+| MFC application | This application | Base class in WFC |
+| --- | --- | --- |
+| `CBuddhalowApp` | `BuddhalowApp` | `WFCApp` |
+| `CMainFrame` | `MainFrame` | `WFCFrame` |
+| `CBuddhalowDoc` | `BuddhalowDocument` | `WFCDocument` |
+| `CBuddhalowView` | `BuddhalowView` | `WFCView` |
+| `CAboutDlg` | `AboutDialog` | `WFCDialog` |
+| `CChildFrame` | Not needed: it adds nothing to `CMDIChildWnd` | |
+| `BuddhalowObject`, `SelectedObject`, `SelectedObjectList` | The same names | |
+| `SortedList.h` | Not ported: nothing uses it | |
+
+## Missing in WFC 0.2.9
+
+The application leaves these out instead of implementing them itself. The code marks most of them with `TODO(port)`.
+
+| MFC | In this application |
+| --- | --- |
+| `CMDIFrameWnd::OnWindowNew` (`ID_WINDOW_NEW`) | **Window > New Window** is disabled |
+| `CWinApp::OnFilePrintSetup` (`ID_FILE_PRINT_SETUP`) | **File > Print Setup** is disabled |
+| `CWinApp::OnFileNew` with one document template | **File > New** shows a dialog with one choice, and Enter does not confirm it |
+| `ParseCommandLine`, `ProcessShellCommand` | Starts without a document, and ignores a file on the command line |
+| `DragAcceptFiles` | Files cannot be dropped on the window |
+| `EnableShellOpen`, `RegisterShellFileTypes` | The file type is not registered in Windows |
+| `CStatusBar` with command descriptions, `ID_VIEW_STATUS_BAR` | A `StatusStrip` with "Ready" and the CAP, NUM, and SCRL indicators |
+| A menu for each document template | The document menus are also there, mostly disabled, while no document is open |
+| Accelerators without a menu item | Ctrl+1 does not select the pointer |
+| Numbered titles, such as Buddhalow1 | Every new document is called Buddhalow |
+| The icon of the document template | Document windows have the default icon of Windows Forms |
+
+**View > Toolbar** is a submenu with all toolbars, and WFC saves their layout. MFC only shows and hides the first one.
+
+## Behavior kept from the original
+
+The port does the same as the C++ code, also where that looks unfinished:
+
+- `Serialize` is empty. **Saved files contain nothing**, and closing a changed document does not ask to save it.
+- Moving one rectangle moves all of them, and those that were never picked up jump to the mouse.
+- A rectangle that was drawn towards the left or the top cannot be selected. A click with the rectangle tool creates one
+  from the click to the top left corner of the window.
+- The top left handle of a selected rectangle is in the wrong place if there are other rectangles below it.
+- Undo, Cut, Copy, Paste, the last button of the tools, and the three empty toolbar buttons have no function.
+
+Printing uses the default unit of Windows Forms, so that drawings are about as large as on the screen. MFC printed one
+printer dot for each pixel, which is much smaller.

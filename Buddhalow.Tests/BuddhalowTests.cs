@@ -1,3 +1,4 @@
+using System.Drawing.Printing;
 using System.Runtime.InteropServices;
 using DrSounds.WFC;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -159,6 +160,39 @@ namespace Buddhalow.Tests
             (BuddhalowDocument second, _) = New(frame);
             Assert.HasCount(1, first.Object.Objects);
             Assert.IsEmpty(second.Object.Objects);
+        }
+
+        [TestMethod]
+        public void SavedFileCanBeOpened()
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.buddhalow");
+            try
+            {
+                using MainFrame frame = Show();
+                (BuddhalowDocument document, _) = New(frame);
+                frame.App.DocTemplates[0].SaveDocument(document, path);
+                Assert.IsTrue(frame.CloseDocument(document));
+                WFCDocument? opened = frame.OpenDocument(path);
+                Assert.AreEqual(Path.GetFileNameWithoutExtension(path), opened?.Title);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [TestMethod]
+        public void PrintsOnePage()
+        {
+            if (PrinterSettings.InstalledPrinters.Count == 0)
+                Assert.Inconclusive("Printing needs an installed printer.");
+            using MainFrame frame = Show();
+            (_, BuddhalowView view) = New(frame);
+            using PrintDocument printDocument = view.CreatePrintDocument();
+            PreviewPrintController controller = new();
+            printDocument.PrintController = controller;
+            printDocument.Print();
+            Assert.HasCount(1, controller.GetPreviewPageInfo());
         }
 
         [TestMethod]

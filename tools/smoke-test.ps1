@@ -39,11 +39,21 @@ try {
     [System.Windows.Forms.SendKeys]::SendWait('{TAB}{DOWN}{ENTER}')
     Start-Sleep 2
     $process.Refresh()
-    if ($process.MainWindowTitle -ne 'Buddhalow - Buddhalow') { Write-Warning "No document: $($process.MainWindowTitle)" }
+    if ($process.MainWindowTitle -ne 'Buddhalow - Buddhalow') { throw "No document was created: $($process.MainWindowTitle)" }
+
+    # The rectangle tool, two rectangles, the pointer, and a click on the last rectangle.
+    Invoke-Drag 19 124 19 124
+    Invoke-Drag 70 140 170 220
+    Invoke-Drag 130 190 270 320
+    Invoke-Drag 19 101 19 101
+    Move-Mouse 200 260
+    [Native.User32]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 300
 
     $process.Refresh()
     $graphics.CopyFromScreen(0, 0, 0, 0, $bitmap.Size)
     $bitmap.Save((Join-Path $PWD $Screenshot))
+    [Native.User32]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
     if ($process.HasExited) { throw "The application stopped with exit code $($process.ExitCode)." }
     Write-Host "Window title: $($process.MainWindowTitle)"
 }
