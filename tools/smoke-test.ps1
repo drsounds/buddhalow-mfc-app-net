@@ -1,4 +1,4 @@
-# Starts the application and saves screenshots of the New dialog and of a document with a rectangle drawn by the mouse.
+# Starts the application and saves screenshots of a new document and of one with a rectangle drawn by the mouse.
 param(
     [Parameter(Mandatory)] [string] $Executable,
     [Parameter(Mandatory)] [string] $Screenshot
@@ -29,24 +29,21 @@ try {
     [void][Native.User32]::SetForegroundWindow($process.MainWindowHandle)
     Start-Sleep 1
 
-    # WFC asks for the type of the document. Choose the first one.
     [System.Windows.Forms.SendKeys]::SendWait('^n')
     Start-Sleep 2
     $bitmap = [System.Drawing.Bitmap]::new(900, 600)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     $graphics.CopyFromScreen(0, 0, 0, 0, $bitmap.Size)
     $bitmap.Save([System.IO.Path]::ChangeExtension((Join-Path $PWD $Screenshot), '.new.png'))
-    [System.Windows.Forms.SendKeys]::SendWait('{TAB}{DOWN}{ENTER}')
-    Start-Sleep 2
     $process.Refresh()
-    if ($process.MainWindowTitle -ne 'Buddhalow - Buddhalow') { throw "No document was created: $($process.MainWindowTitle)" }
+    if ($process.MainWindowTitle -ne 'Buddhalow - Buddhalow2') { throw "No document was created: $($process.MainWindowTitle)" }
 
     # The rectangle tool, two rectangles, the pointer, and a click on the last rectangle.
     Invoke-Drag 19 124 19 124
-    Invoke-Drag 70 140 170 220
-    Invoke-Drag 130 190 270 320
+    Invoke-Drag 100 170 200 250
+    Invoke-Drag 160 220 300 350
     Invoke-Drag 19 101 19 101
-    Move-Mouse 200 260
+    Move-Mouse 230 290
     [Native.User32]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 300
 

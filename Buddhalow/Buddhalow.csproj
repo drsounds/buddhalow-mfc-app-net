@@ -2,11 +2,16 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- net10.0 is for macOS and Linux, where WFC uses Majorsilence.Forms instead of Windows Forms. -->
+    <TargetFrameworks>net10.0-windows;net10.0</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>res\Buddhalow.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
 
   <!-- VS_VERSION_INFO of Buddhalow.rc -->
@@ -20,11 +25,27 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DrSounds.WFC" Version="0.2.9" />
+    <PackageReference Include="DrSounds.WFC" Version="0.2.12" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="res\*.ico;res\*.bmp" LogicalName="Buddhalow.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <Using Include="System.Drawing.Printing" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Majorsilence.Forms.Avalonia" Version="26.13.1" />
+    <Using Include="Majorsilence.Forms" />
+    <Using Include="Majorsilence.Forms.Drawing" />
+    <Using Include="Majorsilence.Forms.Printing" />
+    <Using Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Buddhalow.Tests" />
   </ItemGroup>
 
 </Project>
