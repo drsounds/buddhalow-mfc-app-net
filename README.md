@@ -42,7 +42,9 @@ Choose **File > New** and **Create**. Draw with the rectangle tool, and select a
 
 ## Missing in WFC 0.2.9
 
-The application leaves these out instead of implementing them itself. The code marks most of them with `TODO(port)`.
+The port has to show that WFC is complete. Each MFC feature that WFC lacks is therefore an `#error` in the code, with a
+link to its issue, and **the application does not build until WFC has all of them**. To fix one, update the WFC package,
+use the new feature, and remove the `#error`. Release 1.0.0.1 is from before this rule and behaves as follows:
 
 | MFC | In this application |
 | --- | --- |

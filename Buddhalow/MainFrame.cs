@@ -27,9 +27,8 @@ namespace Buddhalow
         }
 
         /// <summary>The menu IDR_BuddhalowTYPE.</summary>
-        // TODO(port): MFC shows the shorter menu IDR_MAINFRAME while no document is open. WFC has one menu.
-        // TODO(port): WFC has no accelerator table for keys that no menu item shows: Ctrl+1 for ID_TOOL_POINTER, and the
-        // alternative keys of the edit commands.
+#error WFC is missing a menu for each document template (IDR_MAINFRAME and IDR_BuddhalowTYPE): https://github.com/drsounds/wfc/issues/42
+#error WFC is missing accelerators without a menu item (Ctrl+1 for ID_TOOL_POINTER): https://github.com/drsounds/wfc/issues/43
         private void CreateMenu()
         {
             ToolStripMenuItem file = new("&File");
@@ -41,7 +40,7 @@ namespace Buddhalow
             file.DropDownItems.Add(new ToolStripSeparator());
             AddMenuCommand(file, WFCCommand.FilePrint, "&Print...", Keys.Control | Keys.P);
             AddMenuCommand(file, WFCCommand.FilePrintPreview, "Print Pre&view");
-            // TODO(port): CWinApp::OnFilePrintSetup. Disabled, because WFC does not implement it.
+#error WFC is missing CWinApp::OnFilePrintSetup: https://github.com/drsounds/wfc/issues/35
             AddMenuCommand(file, BuddhalowCommand.FilePrintSetup, "P&rint Setup...");
             file.DropDownItems.Add(new ToolStripSeparator());
             AddMenuCommand(file, WFCCommand.AppExit, "E&xit");
@@ -61,7 +60,7 @@ namespace Buddhalow
             CommandMap.OnUpdateCommandUI(BuddhalowCommand.ViewStatusBar, cmdUI => cmdUI.SetCheck(statusBar.Visible));
 
             ToolStripMenuItem window = new("&Window");
-            // TODO(port): CMDIFrameWnd::OnWindowNew. Disabled, because WFC shows one view for each document.
+#error WFC is missing CMDIFrameWnd::OnWindowNew: https://github.com/drsounds/wfc/issues/34
             AddMenuCommand(window, BuddhalowCommand.WindowNew, "&New Window");
             AddMenuCommand(window, WFCCommand.WindowCascade, "&Cascade");
             AddMenuCommand(window, WFCCommand.WindowTileHorizontal, "&Tile");
@@ -102,8 +101,7 @@ namespace Buddhalow
             DockControlBar(BuddhalowToolBar, DockStyle.Left);
         }
 
-        // TODO(port): WFC has no CStatusBar, which also describes the command under the mouse. This is a StatusStrip with
-        // the idle message and the indicators.
+#error WFC is missing CStatusBar with command descriptions: https://github.com/drsounds/wfc/issues/41
         private void CreateStatusBar()
         {
             statusBar.Items.Add(new ToolStripStatusLabel("Ready") { Spring = true, TextAlign = ContentAlignment.MiddleLeft });
