@@ -20,11 +20,11 @@ jobs:
       - name: Build
         run: dotnet build Buddhalow.slnx --configuration Release
       - name: Test
-        run: dotnet test Buddhalow.Tests/Buddhalow.Tests.csproj --configuration Release --no-build
+        run: dotnet test Buddhalow.Tests/Buddhalow.Tests.csproj --configuration Release --framework net10.0-windows --no-build
       # One file that runs without an installed .NET runtime.
       - name: Publish the application
         run: >
-          dotnet publish Buddhalow/Buddhalow.csproj --configuration Release --runtime win-x64 --self-contained
+          dotnet publish Buddhalow/Buddhalow.csproj --configuration Release --framework net10.0-windows --runtime win-x64 --self-contained
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true -p:DebugType=none --output publish
       - name: Start the published application and draw
@@ -65,10 +65,42 @@ jobs:
           name: compatibility
           path: results
 
+  # Does the same on Linux, and compares it with the screenshots of the MFC application from the previous job.
+  linux:
+    needs: compatibility
+    runs-on: ubuntu-latest
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test Buddhalow.Tests/Buddhalow.Tests.csproj --configuration Release --framework net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: compatibility
+          path: mfc
+      - name: Install a window manager and the tools of the comparison
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends xvfb openbox xdotool x11-xserver-utils python3-pil
+      - name: Compare with the MFC application
+        run: >
+          xvfb-run --auto-servernum --server-args='-screen 0 1280x900x24' bash -c 'openbox & sleep 1;
+          /usr/bin/python3 tools/compatibility-test-linux.py
+          --port Buddhalow/bin/Release/net10.0/Buddhalow.dll --mfc mfc --output results'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-linux
+          path: results
+
   # Creates a release for each new <Version> of Buddhalow.csproj.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build, compatibility]
+    needs: [build, compatibility, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,5 +1,4 @@
-using System.Drawing.Printing;
-using System.Runtime.InteropServices;
+using System.Reflection;
 using DrSounds.WFC;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -14,11 +13,12 @@ namespace Buddhalow.Tests
         private const int LeftButtonDownMessage = 0x0201;
         private const int LeftButtonUpMessage = 0x0202;
 
-        private static MainFrame Show()
+        private static MainFrame Show(WFCShellCommand shellCommand = WFCShellCommand.FileNothing, string fileName = "")
         {
-            // Without this, the test would use the toolbar layout of the user.
-            BuddhalowApp app = new() { SaveToolBars = false };
+            BuddhalowApp app = new() { RegisterFileTypes = false };
             Assert.IsTrue(app.InitInstance());
+            // The arguments are those of the test runner, and most tests start without a document.
+            app.ProcessShellCommand(new WFCCommandLineInfo { ShellCommand = shellCommand, FileName = fileName });
             MainFrame frame = new() { App = app };
             frame.Show();
             Application.DoEvents();
@@ -31,21 +31,24 @@ namespace Buddhalow.Tests
             return (document, (BuddhalowView)frame.GetActiveView()!);
         }
 
+        /// <summary>Raises the events of the mouse, which also works without a window on macOS and Linux.</summary>
         private static void Drag(Control view, Point from, Point to)
         {
-            SendMessage(view.Handle, LeftButtonDownMessage, 1, Pack(from));
-            SendMessage(view.Handle, MouseMoveMessage, 1, Pack(to));
-            SendMessage(view.Handle, LeftButtonUpMessage, 0, Pack(to));
+            Raise(view, "OnMouseDown", MouseButtons.Left, from);
+            Raise(view, "OnMouseMove", MouseButtons.Left, to);
+            Raise(view, "OnMouseUp", MouseButtons.Left, to);
         }
 
-        private static nint Pack(Point point) => (point.Y << 16) | (point.X & 0xFFFF);
+        private static void Raise(Control view, string method, MouseButtons button, Point point) =>
+            view.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic, [typeof(MouseEventArgs)])!
+                .Invoke(view, [new MouseEventArgs(button, 1, point.X, point.Y, 0)]);
 
-        [DllImport("user32.dll", EntryPoint = "SendMessageW")]
-        private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
+        /// <summary>Gets the shown menu, which can be that of the document template.</summary>
+        private static MenuStrip Menu(MainFrame frame) => frame.Controls.OfType<MenuStrip>().Single();
 
         private static ToolStripMenuItem MenuItem(MainFrame frame, string menu, string text)
         {
-            ToolStripMenuItem parent = frame.MainMenuStrip!.Items.OfType<ToolStripMenuItem>().Single(item => item.Text == menu);
+            ToolStripMenuItem parent = Menu(frame).Items.OfType<ToolStripMenuItem>().Single(item => item.Text == menu);
             parent.ShowDropDown();
             parent.HideDropDown();
             return parent.DropDownItems.OfType<ToolStripMenuItem>().Single(item => item.Text == text);
@@ -117,17 +120,18 @@ namespace Buddhalow.Tests
         public void MenuAndToolBarsFollowCommands()
         {
             using MainFrame frame = Show();
-            Assert.IsFalse(MenuItem(frame, "&File", "&Save").Enabled);
+            Assert.AreEqual(3, Menu(frame).Items.Count, "The menu IDR_MAINFRAME.");
             Assert.IsTrue(MenuItem(frame, "&File", "&New").Enabled);
             New(frame);
+            Assert.AreEqual(5, Menu(frame).Items.Count, "The menu IDR_BuddhalowTYPE.");
             Application.RaiseIdle(EventArgs.Empty);
 
             Assert.IsTrue(MenuItem(frame, "&File", "&Save").Enabled);
             Assert.IsTrue(MenuItem(frame, "&File", "&Print...").Enabled);
             Assert.IsTrue(MenuItem(frame, "&Help", "&About Buddhalow...").Enabled);
             Assert.IsFalse(MenuItem(frame, "&Edit", "&Undo").Enabled);
-            Assert.IsFalse(MenuItem(frame, "&File", "P&rint Setup...").Enabled);
-            Assert.IsFalse(MenuItem(frame, "&Window", "&New Window").Enabled);
+            Assert.IsTrue(MenuItem(frame, "&File", "P&rint Setup...").Enabled);
+            Assert.IsTrue(MenuItem(frame, "&Window", "&New Window").Enabled);
 
             ToolStripItemCollection tools = frame.BuddhalowToolBar.ToolBarCtrl.Items;
             Assert.IsTrue(tools[0].Enabled && tools[1].Enabled);
@@ -145,7 +149,7 @@ namespace Buddhalow.Tests
             using MainFrame frame = Show();
             StatusStrip statusBar = frame.Controls.OfType<StatusStrip>().Single();
             Assert.IsTrue(MenuItem(frame, "&View", "&Status Bar").Checked);
-            frame.ExecuteCommand(BuddhalowCommand.ViewStatusBar);
+            frame.ExecuteCommand(WFCCommand.ViewStatusBar);
             Assert.IsFalse(statusBar.Visible);
             Assert.IsFalse(MenuItem(frame, "&View", "&Status Bar").Checked);
         }
@@ -163,17 +167,36 @@ namespace Buddhalow.Tests
         }
 
         [TestMethod]
-        public void SavedFileCanBeOpened()
+        public void ToolBarCanBeHidden()
         {
+            using MainFrame frame = Show();
+            Assert.IsTrue(MenuItem(frame, "&View", "&Toolbar").Checked);
+            frame.ExecuteCommand(WFCCommand.ViewToolBar);
+            Assert.IsFalse(MenuItem(frame, "&View", "&Toolbar").Checked);
+            Assert.IsTrue(frame.BuddhalowToolBar.ToolBarCtrl.Visible, "The command is for the standard toolbar.");
+        }
+
+        [TestMethod]
+        public void StartsWithDocument()
+        {
+            using MainFrame frame = Show(WFCShellCommand.FileNew);
+            Assert.AreEqual("Buddhalow1", frame.GetActiveDocument()?.Title);
+            Assert.AreEqual("Buddhalow - Buddhalow1", frame.Text);
+        }
+
+        [TestMethod]
+        public void FileOfMfcApplicationKeepsItsBytes()
+        {
+            string original = Path.Combine(AppContext.BaseDirectory, "saved-by-mfc.buddhalow");
             string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.buddhalow");
             try
             {
-                using MainFrame frame = Show();
-                (BuddhalowDocument document, _) = New(frame);
+                using MainFrame frame = Show(WFCShellCommand.FileOpen, original);
+                BuddhalowDocument document = (BuddhalowDocument)frame.GetActiveDocument()!;
+                Assert.HasCount(2, document.Object.Objects);
+                Assert.AreEqual("Buddhalow - saved-by-mfc.buddhalow", frame.Text);
                 frame.App.DocTemplates[0].SaveDocument(document, path);
-                Assert.IsTrue(frame.CloseDocument(document));
-                WFCDocument? opened = frame.OpenDocument(path);
-                Assert.AreEqual(Path.GetFileNameWithoutExtension(path), opened?.Title);
+                CollectionAssert.AreEqual(File.ReadAllBytes(original), File.ReadAllBytes(path));
             }
             finally
             {

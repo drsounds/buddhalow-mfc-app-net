@@ -8,7 +8,7 @@ namespace Buddhalow
         public AboutDialog()
         {
             InitializeComponent();
-            using Icon icon = new(typeof(AboutDialog), "Buddhalow.ico");
+            using Icon icon = Resources.LoadIcon("Buddhalow.ico");
             using Icon large = new(icon, 32, 32);
             iconPictureBox.Image = large.ToBitmap();
         }

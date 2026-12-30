@@ -13,15 +13,6 @@ namespace Buddhalow
         Button32777 = 32777,
 
         ToolPointer = 32781,
-        ToolRectangle = 32784,
-
-        // Standard commands of afxres.h that WFCCommand does not have in WFC 0.2.9. They have numbers of their own,
-        // because WFC reserves those from 0xE000.
-        FilePrintSetup = 0xD106,
-        WindowNew = 0xD130,
-        ViewStatusBar = 0xD801,
-        IndicatorCaps = 0xD701,
-        IndicatorNum = 0xD702,
-        IndicatorScroll = 0xD703
+        ToolRectangle = 32784
     }
 }

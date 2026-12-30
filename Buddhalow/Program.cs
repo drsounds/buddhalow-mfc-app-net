@@ -5,7 +5,9 @@ namespace Buddhalow
         [STAThread]
         private static void Main()
         {
+#if WINDOWS
             ApplicationConfiguration.Initialize();
+#endif
             new BuddhalowApp().Run();
         }
     }

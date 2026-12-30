@@ -1,3 +1,5 @@
+using DrSounds.WFC;
+
 namespace Buddhalow
 {
     /// <summary>A rectangle in a document, which can contain other objects. Port of BuddhalowObject.cpp.</summary>
@@ -48,6 +50,23 @@ namespace Buddhalow
                 result.AddRange(item.GetObjectsAtPosition(point, depth + 1));
             }
             return result;
+        }
+
+        /// <summary>Reads or writes the identifier, the bounds, and the children, as in the MFC application.</summary>
+        public virtual void Serialize(WFCArchive archive)
+        {
+            string identifier = Identifier;
+            Rectangle bounds = Bounds;
+            archive.Serialize(ref identifier);
+            archive.Serialize(ref bounds);
+            Identifier = identifier;
+            Bounds = bounds;
+            archive.SerializeList(Objects, (WFCArchive ar, ref BuddhalowObject item) =>
+            {
+                if (ar.IsLoading)
+                    item = new BuddhalowObject();
+                item.Serialize(ar);
+            });
         }
 
         /// <summary>Gets whether a point is inside the object. The edges do not count.</summary>
