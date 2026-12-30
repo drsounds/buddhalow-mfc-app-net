@@ -65,12 +65,13 @@ use the new feature, and remove the `#error`. Release 1.0.0.1 is from before thi
 | Invisible disabled buttons with an empty image | Three grey squares on the toolbar |
 | `ID_VIEW_TOOLBAR` | **View > Toolbar** is a submenu with all toolbars |
 | Toolbars without a gripper and separator lines | Toolbars have both |
+| The `CArchive` format | **Saved files are empty**, and files of the MFC application open without their content |
 
 ## Behavior kept from the original
 
 The port does the same as the C++ code, also where that looks unfinished:
 
-- `Serialize` is empty. **Saved files contain nothing**, and closing a changed document does not ask to save it.
+- Closing a changed document does not ask to save it.
 - Moving one rectangle moves all of them, and those that were never picked up jump to the mouse.
 - A rectangle that was drawn towards the left or the top cannot be selected. A click with the rectangle tool creates one
   from the click to the top left corner of the window.

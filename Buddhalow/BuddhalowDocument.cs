@@ -8,8 +8,8 @@ namespace Buddhalow
         /// <summary>The invisible object that contains all others.</summary>
         public BuddhalowObject Object { get; } = new();
 
-        // TODO(port): CBuddhalowDoc::Serialize and BuddhalowObject::Serialize are empty in the MFC application, so there
-        // is no file format to port. Saved files are empty, and edits do not mark the document as modified.
+        /// <summary>CBuddhalowDoc::Serialize, which stores the identifier, bounds, and children of each object.</summary>
+#error WFC is missing the CArchive format, to share files with the MFC application: https://github.com/drsounds/wfc/issues/52
         public override void Serialize(WFCArchive archive)
         {
         }
