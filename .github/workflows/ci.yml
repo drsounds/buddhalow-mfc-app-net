@@ -39,10 +39,36 @@ jobs:
           path: publish
           if-no-files-found: error
 
+  # Runs the application next to the latest release of the MFC application, and fails if they differ.
+  compatibility:
+    needs: build
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: drsounds/buddhalow-mfc-app
+      - uses: actions/download-artifact@v4
+        with:
+          name: Buddhalow-win-x64
+          path: port
+      - name: Download the latest release of the MFC application
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo drsounds/buddhalow-mfc-app --pattern '*-win-x64.zip' --output mfc.zip
+          Expand-Archive mfc.zip mfc
+      - name: Compare the applications
+        run: ./tools/compatibility-test.ps1 -MfcExecutable mfc/Buddhalow.exe -PortExecutable port/Buddhalow.exe -Output results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility
+          path: results
+
   # Creates a release for each new <Version> of Buddhalow.csproj.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, compatibility]
     runs-on: ubuntu-latest
     permissions:
       contents: write
